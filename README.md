@@ -1,41 +1,41 @@
-## 🍎 Fruit Nutrition Explorer
+# 🍓 Fruit Nutrition Explorer
 
-**Instant nutrition facts for any fruit** — just type the name and get complete details!
+**A beautiful & modern nutrition lookup tool for any fruit.**
 
-A clean, modern, single-file web app built with HTML + Tailwind CSS + JavaScript. Powered by the free [Fruityvice API](https://www.fruityvice.com/).
+Instantly get complete nutrition facts, vitamins, and botanical info — with a stunning UI.
 
-<image-card alt="App Preview" src="https://via.placeholder.com/1200x600/10b981/ffffff?text=Fruit+Nutrition+Explorer+Demo" ></image-card>  
-*(Replace this placeholder with a real screenshot after you deploy)*
+![Preview](https://via.placeholder.com/1280x720/0f172a/22d3ee?text=Fruit+Nutrition+Explorer+Preview)
 
 ## ✨ Features
-- 🔍 Search **any fruit** by name (apple, banana, mango, guava, kiwi, etc.)
-- 📊 Complete nutrition data **per 100g** (calories, carbs, protein, fat, sugar)
-- 🧬 Extra info: Family, Order & Genus
-- 📱 Fully responsive & beautiful dark UI
-- 💡 Auto-suggestions for all available fruits
-- ⚡ Zero backend — works instantly in any browser
-- 🌍 Live API data (no outdated hardcoded values)
+- 🌈 **Stunning Glassmorphic + Gradient Design**
+- 🔎 Smart search with live suggestions
+- 📊 Rich nutrition cards with icons
+- 🌿 Botanical information (Family, Order, Genus)
+- 📱 Fully responsive & mobile-friendly
+- ⚡ Blazing fast (single HTML file)
+- 🎨 Smooth animations & hover effects
 
 ## 🚀 Live Demo
-[👉 Try it live here](https://Mrbull007.github.io/fruit-nutrition-explorer)  
-*(Link appears automatically after enabling GitHub Pages)*
+[👉 Open Live App](https://mrbull007.github.io/fruit-nutrition-explorer)
 
 ## 🛠 Tech Stack
-- **HTML5**
-- **Tailwind CSS** (via CDN — no build step)
-- **Vanilla JavaScript**
-- **Fruityvice Public API** (free, no API key needed)
+- HTML5 + Tailwind CSS
+- Vanilla JavaScript
+- Fruityvice Public API
 
-## 📋 How to Use
-1. Type a fruit name (example: `mango`, `pineapple`, `dragonfruit`)
-2. Press **Get Nutrition** or hit Enter
-3. Get full details instantly!
+## 📸 Screenshots
+*(Add screenshots after deploying)*
 
-**Tip:** The app fetches from a live database of 50+ fruits. Missing your favorite fruit? Anyone can contribute new fruits to the Fruityvice API!
+## 🤝 Contributing
+Feel free to fork and improve! Add features like:
+- Fruit comparison
+- Daily recommended intake
+- Dark/Light mode toggle
+- PDF export
 
-## 🖥️ Local Setup (2 minutes)
-```bash
-git clone https://github.com/Mrbull007/fruit-nutrition-explorer.git
-cd fruit-nutrition-explorer
-# Just open the file
-open index.html
+## 📄 License
+MIT License
+
+---
+
+**Made with ❤️ by [mrbull007](https://github.com/mrbull007)**
