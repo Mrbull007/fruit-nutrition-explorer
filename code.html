@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fruitly • Nutrition Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+    }
+    
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .fruit-bg {
+      background-image: 
+        linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)),
+        url('https://source.unsplash.com/random/1920x1080/?fruits');
+      background-size: cover;
+      background-position: center;
+    }
+    
+    .nutrition-card {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .nutrition-card:hover {
+      transform: scale(1.05) rotate(2deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-white fruit-bg">
+  <div class="max-w-5xl mx-auto px-6 py-12">
+    
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-16">
+      <div class="flex items-center gap-4">
+        <div class="w-16 h-16 bg-gradient-to-br from-emerald-400 to-cyan-400 rounded-3xl flex items-center justify-center text-5xl shadow-xl shadow-emerald-500/50">
+          🍎
+        </div>
+        <div>
+          <h1 class="text-5xl font-bold tracking-tighter">Fruitly</h1>
+          <p class="text-cyan-300 text-xl">Nutrition at your fingertips</p>
+        </div>
+      </div>
+      <a href="https://github.com/mrbull007/fruit-nutrition-explorer" target="_blank"
+         class="flex items-center gap-3 bg-white/10 hover:bg-white/20 px-6 py-3 rounded-2xl transition-all">
+        <i class="fab fa-github text-2xl"></i>
+        <span class="font-medium">Star on GitHub</span>
+      </a>
+    </div>
+
+    <!-- Search Section -->
+    <div class="glass rounded-3xl p-10 shadow-2xl max-w-2xl mx-auto">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-semibold mb-2">What fruit are you craving?</h2>
+        <p class="text-slate-300">Type any fruit name below</p>
+      </div>
+      
+      <div class="relative">
+        <div class="absolute left-6 top-1/2 -translate-y-1/2 text-2xl text-emerald-400">
+          <i class="fas fa-search"></i>
+        </div>
+        <input 
+          id="fruit-input"
+          list="fruit-suggestions"
+          type="text"
+          placeholder="Mango, Banana, Dragonfruit, Strawberry..."
+          class="w-full bg-white/10 border border-white/20 focus:border-emerald-400 rounded-3xl pl-16 pr-6 py-7 text-2xl outline-none placeholder:text-white/40 transition-all">
+      </div>
+
+      <button onclick="getNutrition()" 
+              class="mt-6 w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 py-6 rounded-3xl text-xl font-semibold flex items-center justify-center gap-3 transition-all active:scale-95">
+        <i class="fas fa-leaf"></i>
+        SHOW NUTRITION FACTS
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden text-center py-20">
+      <div class="inline-flex flex-col items-center">
+        <div class="w-16 h-16 border-4 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
+        <p class="mt-6 text-xl text-emerald-300">Fetching fresh data...</p>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div id="result" class="hidden mt-12 glass rounded-3xl p-10">
+      <div class="flex justify-between items-start">
+        <div class="flex items-center gap-5">
+          <span id="emoji" class="text-7xl"></span>
+          <div>
+            <h2 id="fruit-name" class="text-5xl font-bold"></h2>
+            <div id="botanical" class="flex gap-6 text-emerald-300 mt-3"></div>
+          </div>
+        </div>
+        <button onclick="resetApp()" 
+                class="text-4xl text-white/40 hover:text-white transition">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 mt-12" id="nutrition-grid">
+        <!-- JS injected cards -->
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div id="error" class="hidden mt-12 text-center glass rounded-3xl p-12">
+      <i class="fas fa-ban text-6xl text-red-400 mb-6"></i>
+      <h3 class="text-3xl font-semibold mb-3">Fruit not found</h3>
+      <p class="text-slate-300 max-w-md mx-auto" id="error-text"></p>
+      <button onclick="resetApp()" 
+              class="mt-8 px-10 py-4 bg-white/10 hover:bg-white/20 rounded-2xl text-lg">
+        Try Another Fruit
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center text-slate-400 text-sm mt-20">
+      Powered by <a href="https://www.fruityvice.com" target="_blank" class="underline hover:text-white">Fruityvice API</a> • 
+      Made by <a href="https://github.com/mrbull007" class="hover:text-cyan-300">@mrbull007</a>
+    </div>
+  </div>
+
+  <datalist id="fruit-suggestions"></datalist>
+
+  <script>
+    let allFruits = [];
+
+    async function loadSuggestions() {
+      try {
+        const res = await fetch('https://www.fruityvice.com/api/fruit/all');
+        const data = await res.json();
+        allFruits = data;
+
+        const datalist = document.getElementById('fruit-suggestions');
+        data.forEach(fruit => {
+          const opt = document.createElement('option');
+          opt.value = fruit.name;
+          datalist.appendChild(opt);
+        });
+      } catch (e) {}
+    }
+
+    async function getNutrition() {
+      const input = document.getElementById('fruit-input').value.trim();
+      if (!input) return alert("Please type a fruit name!");
+
+      document.getElementById('loading').classList.remove('hidden');
+      document.getElementById('result').classList.add('hidden');
+      document.getElementById('error').classList.add('hidden');
+
+      try {
+        const res = await fetch(`https://www.fruityvice.com/api/fruit/${input.toLowerCase()}`);
+        if (!res.ok) throw new Error("Fruit not found!");
+
+        const data = await res.json();
+
+        // Fill data
+        document.getElementById('emoji').textContent = getFruitEmoji(data.name);
+        document.getElementById('fruit-name').textContent = data.name;
+
+        document.getElementById('botanical').innerHTML = `
+          <span><strong>Family:</strong> ${data.family}</span>
+          <span><strong>Order:</strong> ${data.order}</span>
+          <span><strong>Genus:</strong> ${data.genus}</span>
+        `;
+
+        const grid = document.getElementById('nutrition-grid');
+        grid.innerHTML = `
+          <div class="nutrition-card bg-white/10 rounded-3xl p-8 text-center">
+            <p class="text-emerald-400 text-sm font-medium">🔥 CALORIES</p>
+            <p class="text-6xl font-bold mt-4">${data.nutritions.calories}</p>
+            <p class="text-xs text-slate-400 mt-1">kcal / 100g</p>
+          </div>
+          <div class="nutrition-card bg-white/10 rounded-3xl p-8 text-center">
+            <p class="text-amber-400 text-sm font-medium">🥨 CARBS</p>
+            <p class="text-6xl font-bold mt-4">${data.nutritions.carbohydrates}</p>
+            <p class="text-xs text-slate-400 mt-1">grams</p>
+          </div>
+          <div class="nutrition-card bg-white/10 rounded-3xl p-8 text-center">
+            <p class="text-blue-400 text-sm font-medium">💪 PROTEIN</p>
+            <p class="text-6xl font-bold mt-4">${data.nutritions.protein}</p>
+            <p class="text-xs text-slate-400 mt-1">grams</p>
+          </div>
+          <div class="nutrition-card bg-white/10 rounded-3xl p-8 text-center">
+            <p class="text-red-400 text-sm font-medium">🧈 FAT</p>
+            <p class="text-6xl font-bold mt-4">${data.nutritions.fat}</p>
+            <p class="text-xs text-slate-400 mt-1">grams</p>
+          </div>
+          <div class="nutrition-card bg-white/10 rounded-3xl p-8 text-center">
+            <p class="text-pink-400 text-sm font-medium">🍬 SUGAR</p>
+            <p class="text-6xl font-bold mt-4">${data.nutritions.sugar}</p>
+            <p class="text-xs text-slate-400 mt-1">grams</p>
+          </div>
+        `;
+
+        document.getElementById('result').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('error-text').innerHTML = `Sorry, we couldn't find <strong>${input}</strong>.<br>Try: Apple, Banana, Mango, Kiwi, Pineapple`;
+        document.getElementById('error').classList.remove('hidden');
+      } finally {
+        document.getElementById('loading').classList.add('hidden');
+      }
+    }
+
+    function getFruitEmoji(name) {
+      const emojis = {
+        'apple': '🍎', 'banana': '🍌', 'mango': '🥭', 'orange': '🍊',
+        'strawberry': '🍓', 'kiwi': '🥝', 'pineapple': '🍍', 'grape': '🍇',
+        'watermelon': '🍉', 'lemon': '🍋', 'avocado': '🥑'
+      };
+      return emojis[name.toLowerCase()] || '🍎';
+    }
+
+    function resetApp() {
+      document.getElementById('result').classList.add('hidden');
+      document.getElementById('error').classList.add('hidden');
+      document.getElementById('fruit-input').value = '';
+    }
+
+    // Enter key support
+    document.getElementById('fruit-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') getNutrition();
+    });
+
+    // Load suggestions on start
+    window.onload = loadSuggestions;
+  </script>
+</body>
+</html>
